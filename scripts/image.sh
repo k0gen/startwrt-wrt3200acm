@@ -70,7 +70,13 @@ if [ -n "$APK_MOUNT" ]; then
 			rm -f /ib/packages/startwrt-*.apk
 			cp /startwrt.apk "/ib/packages/'"$(basename "$SDK_APK")"'"
 			rm -f /ib/packages/packages.adb
-			make image \
+			echo "==> entropy_avail=$(cat /proc/sys/kernel/random/entropy_avail 2>/dev/null || echo unknown)"
+			make -s _check_keys
+			echo "==> Indexing Image Builder packages"
+			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
+				--keys-dir /ib/keys --sign /ib/keys/local-private-key.pem \
+				--allow-untrusted --output packages.adb *.apk)
+			make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \
@@ -101,7 +107,13 @@ else
 			rm -f /ib/packages/startwrt-*.apk
 			cp "/results/'"$(basename "$SDK_APK")"'" "/ib/packages/'"$(basename "$SDK_APK")"'"
 			rm -f /ib/packages/packages.adb
-			make image \
+			echo "==> entropy_avail=$(cat /proc/sys/kernel/random/entropy_avail 2>/dev/null || echo unknown)"
+			make -s _check_keys
+			echo "==> Indexing Image Builder packages"
+			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
+				--keys-dir /ib/keys --sign /ib/keys/local-private-key.pem \
+				--allow-untrusted --output packages.adb *.apk)
+			make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \

@@ -19,6 +19,7 @@ jobs:
   image:
     if: github.event_name != 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - name: Report builder resources

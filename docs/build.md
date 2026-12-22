@@ -16,6 +16,8 @@ OpenWrt SDK and Image Builder extract into Docker volumes and run in a local
 When the Docker daemon cannot see the job paths, the build copies those inputs
 into volumes. When the daemon has less than 12 GiB of RAM, the build enables
 an 8 GiB swap file on that daemon host so `start-core` can finish compiling.
+A cold Forgejo job rebuilds the armv7 binary from scratch, so the image job
+allows six hours.
 
 ## Build
 
