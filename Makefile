@@ -1,7 +1,7 @@
 ROOT := $(abspath $(dir $(lastword $(MAKEFILE_LIST))))
 include $(ROOT)/upstream.lock
 
-.PHONY: fetch apply web binary apk image clean check-upstream
+.PHONY: fetch apply web binary apk firmware image clean check-upstream
 
 fetch:
 	$(ROOT)/scripts/fetch.sh
@@ -18,8 +18,10 @@ binary: web
 apk: binary
 	$(ROOT)/scripts/apk.sh
 
-image: apk
+firmware:
 	$(ROOT)/scripts/image.sh
+
+image: apk firmware
 
 check-upstream:
 	$(ROOT)/scripts/check-upstream.sh

@@ -76,7 +76,13 @@ if [ -n "$APK_MOUNT" ]; then
 			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
 				--keys-dir /ib/keys --sign /ib/keys/local-private-key.pem \
 				--allow-untrusted --output packages.adb *.apk)
-			make image V=s \
+			echo "==> Checking OpenWrt package indexes"
+			while read -r url; do
+				[ -n "$url" ] || continue
+				echo "GET $url"
+				wget -O /dev/null --timeout=30 --tries=2 "$url"
+			done < /ib/repositories
+			stdbuf -oL -eL make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \
@@ -113,7 +119,13 @@ else
 			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
 				--keys-dir /ib/keys --sign /ib/keys/local-private-key.pem \
 				--allow-untrusted --output packages.adb *.apk)
-			make image V=s \
+			echo "==> Checking OpenWrt package indexes"
+			while read -r url; do
+				[ -n "$url" ] || continue
+				echo "GET $url"
+				wget -O /dev/null --timeout=30 --tries=2 "$url"
+			done < /ib/repositories
+			stdbuf -oL -eL make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \
