@@ -1,0 +1,22 @@
+# Pinned StartWRT and OpenWrt inputs. This file is the only version source.
+# Until StartWRT publishes start-wrt/v1.6.0, the lock names the locally
+# verified package-branch commit that already contains the apk install path.
+
+STARTWRT_GIT_URL=https://github.com/Start9Labs/start-technologies.git
+STARTWRT_TAG=
+STARTWRT_COMMIT=b8400ff6dbda1db2c76a4cf21fce37aa8f4452e9
+STARTWRT_VERSION=1.6.0
+
+OPENWRT_VERSION=25.12.6
+OPENWRT_TARGET=mvebu/cortexa9
+OPENWRT_PROFILE=linksys_wrt3200acm
+OPENWRT_PKGARCH=arm_cortex-a9_vfpv3-d16
+
+OPENWRT_SDK_URL=https://downloads.openwrt.org/releases/25.12.6/targets/mvebu/cortexa9/openwrt-sdk-25.12.6-mvebu-cortexa9_gcc-14.3.0_musl_eabi.Linux-x86_64.tar.zst
+OPENWRT_SDK_SHA256=fc59dddc696b88e32662f4b1611c880bed24a88115ae423b640c81d071bec8ab
+
+OPENWRT_IB_URL=https://downloads.openwrt.org/releases/25.12.6/targets/mvebu/cortexa9/openwrt-imagebuilder-25.12.6-mvebu-cortexa9.Linux-x86_64.tar.zst
+OPENWRT_IB_SHA256=04029b2e138588b110541e86cbed810eacce34a7e34cd1c950f7f6fddaa06850
+
+CARGO_ZIGBUILD_IMAGE=ghcr.io/start9labs/cargo-zigbuild@sha256:50a56623ba87ef09204876fe024fad5a5d4da27f33872af5aff7fe84a6eed311
+OPENWRT_BUILD_IMAGE=wrt3200-openwrt-amd64

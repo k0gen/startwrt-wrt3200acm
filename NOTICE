@@ -1,0 +1,5 @@
+This repository is an unofficial overlay that builds StartWRT for the Linksys
+WRT3200ACM. StartWRT remains Start9's software. This is not a Start9 release
+and not a Start9-supported board.
+
+Maintainer: Mariusz Kogen

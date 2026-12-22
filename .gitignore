@@ -1,0 +1,7 @@
+/work/
+/dl/
+/results/
+/.cache/
+*.img
+*.bin
+.DS_Store

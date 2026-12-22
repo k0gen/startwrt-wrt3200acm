@@ -1,0 +1,10 @@
+#!/bin/sh
+[ -e /rom/usr/sbin/startwrt-serial ] && exit 0
+[ -x /usr/bin/startwrt-cli ] || exit 0
+touch /etc/config/startwrt
+uci -q get startwrt.install >/dev/null || uci -q set startwrt.install=install
+[ -n "$(uci -q get startwrt.install.mode)" ] || uci -q set startwrt.install.mode=apk
+uci -q commit startwrt
+mkdir -p /etc/startwrt/stock-config
+/usr/bin/startwrt-cli prepare
+exit 0

@@ -1,0 +1,98 @@
+diff --git a/shared-libs/crates/start-core/src/disk/mount/filesystem/syscall.rs b/shared-libs/crates/start-core/src/disk/mount/filesystem/syscall.rs
+index b375e0bd3..bc1a4f7b9 100644
+--- a/shared-libs/crates/start-core/src/disk/mount/filesystem/syscall.rs
++++ b/shared-libs/crates/start-core/src/disk/mount/filesystem/syscall.rs
+@@ -88,7 +88,7 @@ pub fn open_tree_clone(path: &Path, recursive: bool) -> Result<OwnedFd, Error> {
+     let p = cstr_path(path)?;
+     let flags = clone_flags(recursive);
+     let r = unsafe { libc::syscall(libc::SYS_open_tree, AT_FDCWD, p.as_ptr(), flags) };
+-    fd_from_raw(r, "open_tree")
++    fd_from_raw(r as i64, "open_tree")
+ }
+ 
+ /// `open_tree_attr(...)` with `MOUNT_ATTR_IDMAP` set and `attr->userns_fd =
+@@ -143,7 +143,7 @@ fn open_tree_attr_idmap_at(
+             std::mem::size_of::<MountAttr>(),
+         )
+     };
+-    fd_from_raw(raw, "open_tree_attr IDMAP")
++    fd_from_raw(raw as i64, "open_tree_attr IDMAP")
+ }
+ 
+ /// A detached clone rooted at a pinned directory, optionally including submounts.
+@@ -157,7 +157,7 @@ pub fn open_tree_clone_fd(source: BorrowedFd, recursive: bool) -> Result<OwnedFd
+             clone_flags(recursive) | AT_EMPTY_PATH as libc::c_uint,
+         )
+     };
+-    fd_from_raw(raw, "open_tree fd")
++    fd_from_raw(raw as i64, "open_tree fd")
+ }
+ 
+ /// Pins a directory below the root, rejecting path and symlink escapes.
+@@ -266,7 +266,7 @@ fn open_beneath_with(
+         };
+         return Err(Error::new(error, kind));
+     }
+-    fd_from_raw(raw, "openat2 confined directory")
++    fd_from_raw(raw as i64, "openat2 confined directory")
+ }
+ 
+ /// Detaches the pinned mount, including when its directory has moved.
+@@ -296,7 +296,7 @@ fn mount_id(fd: BorrowedFd) -> Result<u64, Error> {
+                 AT_EMPTY_PATH,
+                 libc::STATX_MNT_ID,
+                 stat.as_mut_ptr(),
+-            )
++            ) as i64
+         },
+         "statx mount",
+     )?;
+@@ -361,7 +361,7 @@ fn move_mount_at(
+             MOVE_MOUNT_F_EMPTY_PATH | flags,
+         )
+     };
+-    check(r, "move_mount")
++    check(r as i64, "move_mount")
+ }
+ 
+ fn mount_setattr(fd: BorrowedFd, attr: &MountAttr) -> Result<(), Error> {
+@@ -376,7 +376,7 @@ fn mount_setattr(fd: BorrowedFd, attr: &MountAttr) -> Result<(), Error> {
+             std::mem::size_of::<MountAttr>(),
+         )
+     };
+-    check(r, "mount_setattr")
++    check(r as i64, "mount_setattr")
+ }
+ 
+ const SECBIT_NO_SETUID_FIXUP: libc::c_int = 1 << 2;
+diff --git a/shared-libs/crates/start-core/src/util/clone.rs b/shared-libs/crates/start-core/src/util/clone.rs
+index 32f62f4f3..bff83fb05 100644
+--- a/shared-libs/crates/start-core/src/util/clone.rs
++++ b/shared-libs/crates/start-core/src/util/clone.rs
+@@ -229,16 +229,18 @@ mod linux {
+         set_times(&dst_f, meta)
+     }
+ 
++    fn timespec(tv_sec: i64, tv_nsec: i64) -> libc::timespec {
++        // Musl 32-bit time64 makes timespec padding private.
++        let mut ts = unsafe { std::mem::zeroed::<libc::timespec>() };
++        ts.tv_sec = tv_sec as _;
++        ts.tv_nsec = tv_nsec as _;
++        ts
++    }
++
+     fn timespecs(meta: &std::fs::Metadata) -> [libc::timespec; 2] {
+         [
+-            libc::timespec {
+-                tv_sec: meta.atime() as _,
+-                tv_nsec: meta.atime_nsec() as _,
+-            },
+-            libc::timespec {
+-                tv_sec: meta.mtime() as _,
+-                tv_nsec: meta.mtime_nsec() as _,
+-            },
++            timespec(meta.atime(), meta.atime_nsec()),
++            timespec(meta.mtime(), meta.mtime_nsec()),
+         ]
+     }
+ 
