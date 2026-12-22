@@ -21,6 +21,12 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - name: Report builder resources
+        run: |
+          echo "==> job container"
+          free -h || true
+          nproc || true
+          docker info --format 'CPUs={{.NCPU}} MemTotal={{.MemTotal}}'
       - name: Build WRT3200ACM image
         run: make image
       - name: Save images

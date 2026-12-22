@@ -13,6 +13,9 @@
 The Rust binary is cross-built in the pinned `cargo-zigbuild` container. The
 OpenWrt SDK and Image Builder extract into Docker volumes and run in a local
 `linux/amd64` container, including on a case-insensitive macOS filesystem.
+When the Docker daemon cannot see the job paths, the build copies those inputs
+into volumes. When the daemon has less than 12 GiB of RAM, the build enables
+an 8 GiB swap file on that daemon host so `start-core` can finish compiling.
 
 ## Build
 

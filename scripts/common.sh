@@ -90,3 +90,36 @@ copy_file_from_volume() {
 	docker cp "$cid:/src/$srcpath" "$dest"
 	docker rm "$cid" >/dev/null
 }
+
+docker_mem_bytes() {
+	docker info --format '{{.MemTotal}}'
+}
+
+ensure_builder_swap() {
+	local mem
+	mem=$(docker_mem_bytes)
+	echo "==> Docker daemon memory ${mem} bytes"
+	if [ "${mem:-0}" -ge 12884901888 ]; then
+		return 0
+	fi
+	echo "==> Docker daemon has less than 12 GiB RAM; enabling 8 GiB swap"
+	ensure_docker_helper
+	if docker run --rm --privileged -v /:/host "$DOCKER_HELPER_IMAGE" sh -c '
+		set -eu
+		if grep -q swapfile /host/proc/swaps; then
+			echo "swapfile already active"
+			cat /host/proc/swaps
+			exit 0
+		fi
+		if [ ! -f /host/swapfile ]; then
+			dd if=/dev/zero of=/host/swapfile bs=1M count=8192
+			chmod 600 /host/swapfile
+		fi
+		mkswap /host/swapfile
+		swapon /host/swapfile
+		cat /host/proc/swaps
+	'; then
+		return 0
+	fi
+	echo "WARNING: could not enable swap; rustc may be killed if RAM is tight" >&2
+}

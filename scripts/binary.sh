@@ -16,6 +16,7 @@ echo "==> Generating StartWRT build metadata"
 )
 
 echo "==> Cross-building startwrt for armv7"
+ensure_builder_swap
 docker volume create wrt3200acm-cargo-registry >/dev/null
 docker volume create wrt3200acm-cargo-git >/dev/null
 
