@@ -26,38 +26,95 @@ rm -rf "$FILES"
 mkdir -p "$FILES"
 /bin/cp -a "$ROOT/overlay/." "$FILES/"
 
+DL_MOUNT="$DL"
+FILES_MOUNT="$FILES"
+RESULTS_MOUNT="$RESULTS"
+APK_MOUNT="$SDK_APK"
+if docker_bind_visible "$DL" "$(basename "$OPENWRT_IB_URL")" \
+	&& docker_bind_visible "$FILES" "etc/uci-defaults/99-startwrt-guest" \
+	&& docker_bind_visible "$RESULTS" "$(basename "$SDK_APK")"; then
+	:
+else
+	echo "==> Docker daemon cannot see job paths; staging Image Builder inputs into volumes"
+	DL_MOUNT=wrt3200acm-dl
+	FILES_MOUNT=wrt3200acm-ib-files
+	RESULTS_MOUNT=wrt3200acm-results
+	copy_file_to_volume "$DL/$(basename "$OPENWRT_IB_URL")" "$DL_MOUNT" "$(basename "$OPENWRT_IB_URL")"
+	copy_dir_to_volume "$FILES" "$FILES_MOUNT"
+	docker volume create "$RESULTS_MOUNT" >/dev/null
+	copy_file_to_volume "$SDK_APK" "$RESULTS_MOUNT" "$(basename "$SDK_APK")"
+	APK_MOUNT=
+fi
+
 echo "==> Building Image Builder firmware"
-docker run --rm \
-	--platform linux/amd64 \
-	-v "$VOL":/ib \
-	-v "$DL":/dl \
-	-v "$FILES":/files \
-	-v "$RESULTS":/results \
-	-v "$SDK_APK":/startwrt.apk:ro \
-	-w /ib \
-	"$OPENWRT_BUILD_IMAGE" \
-	bash -lc '
-		set -euo pipefail
-		archive="/dl/'"$(basename "$OPENWRT_IB_URL")"'"
-		if [ ! -f /ib/.extracted ]; then
-			echo "==> Extracting OpenWrt Image Builder into the case-sensitive volume"
-			find /ib -mindepth 1 -delete
-			tar --zstd -xf "$archive" --strip-components=1 -C /ib
-			touch /ib/.extracted
-		fi
-		mkdir -p /ib/packages
-		rm -f /ib/packages/startwrt-*.apk
-		cp /startwrt.apk "/ib/packages/'"$(basename "$SDK_APK")"'"
-		rm -f /ib/packages/packages.adb
-		make image \
-			PROFILE='"$OPENWRT_PROFILE"' \
-			PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
-			FILES=/files \
-			EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'
-		find /ib/bin/targets/mvebu/cortexa9 -maxdepth 1 -type f \
-			\( -name "*startwrt*sysupgrade.bin" -o -name "*startwrt*factory.img" -o -name "*.manifest" \) \
-			-exec cp {} /results/ \;
-	'
+if [ -n "$APK_MOUNT" ]; then
+	docker run --rm \
+		--platform linux/amd64 \
+		-v "$VOL":/ib \
+		-v "$DL_MOUNT":/dl \
+		-v "$FILES_MOUNT":/files \
+		-v "$RESULTS_MOUNT":/results \
+		-v "$APK_MOUNT":/startwrt.apk:ro \
+		-w /ib \
+		"$OPENWRT_BUILD_IMAGE" \
+		bash -lc '
+			set -euo pipefail
+			archive="/dl/'"$(basename "$OPENWRT_IB_URL")"'"
+			if [ ! -f /ib/.extracted ]; then
+				echo "==> Extracting OpenWrt Image Builder into the case-sensitive volume"
+				find /ib -mindepth 1 -delete
+				tar --zstd -xf "$archive" --strip-components=1 -C /ib
+				touch /ib/.extracted
+			fi
+			mkdir -p /ib/packages
+			rm -f /ib/packages/startwrt-*.apk
+			cp /startwrt.apk "/ib/packages/'"$(basename "$SDK_APK")"'"
+			rm -f /ib/packages/packages.adb
+			make image \
+				PROFILE='"$OPENWRT_PROFILE"' \
+				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
+				FILES=/files \
+				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'
+			find /ib/bin/targets/mvebu/cortexa9 -maxdepth 1 -type f \
+				\( -name "*startwrt*sysupgrade.bin" -o -name "*startwrt*factory.img" -o -name "*.manifest" \) \
+				-exec cp {} /results/ \;
+		'
+else
+	docker run --rm \
+		--platform linux/amd64 \
+		-v "$VOL":/ib \
+		-v "$DL_MOUNT":/dl \
+		-v "$FILES_MOUNT":/files \
+		-v "$RESULTS_MOUNT":/results \
+		-w /ib \
+		"$OPENWRT_BUILD_IMAGE" \
+		bash -lc '
+			set -euo pipefail
+			archive="/dl/'"$(basename "$OPENWRT_IB_URL")"'"
+			if [ ! -f /ib/.extracted ]; then
+				echo "==> Extracting OpenWrt Image Builder into the case-sensitive volume"
+				find /ib -mindepth 1 -delete
+				tar --zstd -xf "$archive" --strip-components=1 -C /ib
+				touch /ib/.extracted
+			fi
+			mkdir -p /ib/packages
+			rm -f /ib/packages/startwrt-*.apk
+			cp "/results/'"$(basename "$SDK_APK")"'" "/ib/packages/'"$(basename "$SDK_APK")"'"
+			rm -f /ib/packages/packages.adb
+			make image \
+				PROFILE='"$OPENWRT_PROFILE"' \
+				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
+				FILES=/files \
+				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'
+			find /ib/bin/targets/mvebu/cortexa9 -maxdepth 1 -type f \
+				\( -name "*startwrt*sysupgrade.bin" -o -name "*startwrt*factory.img" -o -name "*.manifest" \) \
+				-exec cp {} /results/ \;
+		'
+	ensure_docker_helper
+	cid=$(docker create -v "$RESULTS_MOUNT":/results "$DOCKER_HELPER_IMAGE")
+	docker cp "$cid:/results/." "$RESULTS/"
+	docker rm "$cid" >/dev/null
+fi
 
 (
 	cd "$RESULTS"
