@@ -82,11 +82,16 @@ if [ -n "$APK_MOUNT" ]; then
 				echo "GET $url"
 				wget -O /dev/null --timeout=30 --tries=2 "$url"
 			done < /ib/repositories
-			stdbuf -oL -eL make image V=s \
+			mkdir -p /ib/tmp
+			if ! make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \
-				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'
+				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'; then
+				echo "==> Image Builder prerequisite errors"
+				cat /ib/tmp/.prereq-error 2>/dev/null || true
+				exit 1
+			fi
 			find /ib/bin/targets/mvebu/cortexa9 -maxdepth 1 -type f \
 				\( -name "*startwrt*sysupgrade.bin" -o -name "*startwrt*factory.img" -o -name "*.manifest" \) \
 				-exec cp {} /results/ \;
@@ -125,11 +130,16 @@ else
 				echo "GET $url"
 				wget -O /dev/null --timeout=30 --tries=2 "$url"
 			done < /ib/repositories
-			stdbuf -oL -eL make image V=s \
+			mkdir -p /ib/tmp
+			if ! make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
 				FILES=/files \
-				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'
+				EXTRA_IMAGE_NAME=startwrt-'"$STARTWRT_VERSION"'; then
+				echo "==> Image Builder prerequisite errors"
+				cat /ib/tmp/.prereq-error 2>/dev/null || true
+				exit 1
+			fi
 			find /ib/bin/targets/mvebu/cortexa9 -maxdepth 1 -type f \
 				\( -name "*startwrt*sysupgrade.bin" -o -name "*startwrt*factory.img" -o -name "*.manifest" \) \
 				-exec cp {} /results/ \;
