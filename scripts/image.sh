@@ -83,6 +83,10 @@ if [ -n "$APK_MOUNT" ]; then
 				wget -O /dev/null --timeout=30 --tries=2 "$url"
 			done < /ib/repositories
 			mkdir -p /ib/tmp
+			touch /ib/packages/packages.adb
+			echo "==> Package files newer than the index"
+			find /ib/packages -cnewer /ib/packages/packages.adb -print
+			echo "==> Starting Image Builder make image"
 			if ! make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
@@ -131,6 +135,10 @@ else
 				wget -O /dev/null --timeout=30 --tries=2 "$url"
 			done < /ib/repositories
 			mkdir -p /ib/tmp
+			touch /ib/packages/packages.adb
+			echo "==> Package files newer than the index"
+			find /ib/packages -cnewer /ib/packages/packages.adb -print
+			echo "==> Starting Image Builder make image"
 			if ! make image V=s \
 				PROFILE='"$OPENWRT_PROFILE"' \
 				PACKAGES="luci luci-app-attendedsysupgrade luci-app-package-manager startwrt" \
