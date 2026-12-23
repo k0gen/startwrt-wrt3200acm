@@ -38,6 +38,8 @@ fi
 echo "==> Packaging startwrt apk"
 docker run --rm \
 	--platform linux/amd64 \
+	--ulimit nofile=65536:65536 \
+	--security-opt seccomp=unconfined \
 	-v "$VOL":/sdk \
 	-v "$DL_MOUNT":/dl \
 	-v "$STAGE_MOUNT":/stage \

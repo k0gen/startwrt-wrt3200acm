@@ -16,6 +16,8 @@ OpenWrt SDK and Image Builder extract into Docker volumes and run in a local
 When the Docker daemon cannot see the job paths, the build copies those inputs
 into volumes. When the daemon has less than 12 GiB of RAM, the build enables
 an 8 GiB swap file on that daemon host so `start-core` can finish compiling.
+The OpenWrt SDK and Image Builder containers raise the file-descriptor limit
+and disable the default Docker seccomp profile so `fakeroot` 1.37 can start.
 Forgejo builds the apk and the firmware image in separate jobs, because a cold
 armv7 rebuild already uses most of the runner's three-hour job limit.
 

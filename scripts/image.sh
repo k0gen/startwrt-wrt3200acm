@@ -50,6 +50,8 @@ echo "==> Building Image Builder firmware"
 if [ -n "$APK_MOUNT" ]; then
 	docker run --rm \
 		--platform linux/amd64 \
+		--ulimit nofile=65536:65536 \
+		--security-opt seccomp=unconfined \
 		-v "$VOL":/ib \
 		-v "$DL_MOUNT":/dl \
 		-v "$FILES_MOUNT":/files \
@@ -71,6 +73,11 @@ if [ -n "$APK_MOUNT" ]; then
 			cp /startwrt.apk "/ib/packages/'"$(basename "$SDK_APK")"'"
 			rm -f /ib/packages/packages.adb
 			echo "==> entropy_avail=$(cat /proc/sys/kernel/random/entropy_avail 2>/dev/null || echo unknown)"
+			echo "==> nofile soft=$(ulimit -Sn) hard=$(ulimit -Hn)"
+			export STAGING_DIR_HOST=/ib/staging_dir/host
+			echo "==> fakeroot probe"
+			timeout 60 /ib/staging_dir/host/bin/fakeroot true
+			timeout 60 bash -c "echo fakeroot-subst=\$(/ib/staging_dir/host/bin/fakeroot echo ok)"
 			make -s _check_keys
 			echo "==> Indexing Image Builder packages"
 			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
@@ -103,6 +110,8 @@ if [ -n "$APK_MOUNT" ]; then
 else
 	docker run --rm \
 		--platform linux/amd64 \
+		--ulimit nofile=65536:65536 \
+		--security-opt seccomp=unconfined \
 		-v "$VOL":/ib \
 		-v "$DL_MOUNT":/dl \
 		-v "$FILES_MOUNT":/files \
@@ -123,6 +132,11 @@ else
 			cp "/results/'"$(basename "$SDK_APK")"'" "/ib/packages/'"$(basename "$SDK_APK")"'"
 			rm -f /ib/packages/packages.adb
 			echo "==> entropy_avail=$(cat /proc/sys/kernel/random/entropy_avail 2>/dev/null || echo unknown)"
+			echo "==> nofile soft=$(ulimit -Sn) hard=$(ulimit -Hn)"
+			export STAGING_DIR_HOST=/ib/staging_dir/host
+			echo "==> fakeroot probe"
+			timeout 60 /ib/staging_dir/host/bin/fakeroot true
+			timeout 60 bash -c "echo fakeroot-subst=\$(/ib/staging_dir/host/bin/fakeroot echo ok)"
 			make -s _check_keys
 			echo "==> Indexing Image Builder packages"
 			(cd /ib/packages && /ib/staging_dir/host/bin/apk mkndx \
