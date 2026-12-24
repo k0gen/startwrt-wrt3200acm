@@ -1,7 +1,9 @@
 # Install StartWRT on Linksys WRT3200ACM
 
-Use a release image from this repository. Do not install the official Start9
-K1 firmware, and do not add `/rom/usr/sbin/startwrt-serial`.
+Use a release image from
+[GitHub Releases](https://github.com/k0gen/startwrt-wrt3200acm/releases).
+Do not install the official Start9 K1 firmware, and do not add
+`/rom/usr/sbin/startwrt-serial`.
 
 The images are unsigned community builds. Check `sha256sums` before flashing.
 

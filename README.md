@@ -4,7 +4,9 @@
 </div>
 
 Unofficial StartWRT images for the Linksys WRT3200ACM. Download the latest
-release, flash the sysupgrade or factory image, then finish setup at
+release from
+[GitHub Releases](https://github.com/k0gen/startwrt-wrt3200acm/releases),
+flash the sysupgrade or factory image, then finish setup at
 `http://router.lan/`.
 
 This is not a Start9 release. StartWRT remains Start9's software. The board is
@@ -16,7 +18,8 @@ Most people should use a release image. The WRT3200ACM NAND overlay is too
 small for a later `apk add` of the StartWRT binary, so the supported path is
 the image with StartWRT already baked in.
 
-1. Download the latest release assets and `sha256sums`.
+1. Download the latest release assets and `sha256sums` from
+   [GitHub Releases](https://github.com/k0gen/startwrt-wrt3200acm/releases).
 2. Follow [docs/install.md](docs/install.md).
 
 Board facts, dual-boot slots, and the overlay patch series are in
