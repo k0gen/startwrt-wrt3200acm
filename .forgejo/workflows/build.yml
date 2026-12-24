@@ -74,7 +74,7 @@ jobs:
           curl -fsS -X POST "$api" \
             -H "Authorization: token ${FORGEJO_TOKEN}" \
             -H "Content-Type: application/json" \
-            -d "{\"tag_name\":\"${tag}\",\"name\":\"${tag}\",\"body\":\"Unofficial StartWRT for Linksys WRT3200ACM. OpenWrt 25.12.6. No startwrt-serial.\"}"
+            -d "{\"tag_name\":\"${tag}\",\"name\":\"${tag}\",\"body\":\"Unofficial StartWRT for Linksys WRT3200ACM. OpenWrt 25.12.7. No startwrt-serial.\"}"
           release_id=$(curl -fsS "$api/tags/${tag}" -H "Authorization: token ${FORGEJO_TOKEN}" | python3 -c 'import json,sys; print(json.load(sys.stdin)["id"])')
           for asset in results/*sysupgrade.bin results/*factory.img results/sha256sums; do
             curl -fsS -X POST \

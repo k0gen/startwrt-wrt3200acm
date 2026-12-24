@@ -48,11 +48,12 @@ docker run --rm \
 	bash -lc '
 		set -euo pipefail
 		archive="/dl/'"$(basename "$OPENWRT_SDK_URL")"'"
-		if [ ! -f /sdk/.extracted ]; then
+		want="'"$(basename "$OPENWRT_SDK_URL")"'"
+		if [ ! -f /sdk/.extracted ] || [ "$(cat /sdk/.extracted)" != "$want" ]; then
 			echo "==> Extracting OpenWrt SDK into the case-sensitive volume"
 			find /sdk -mindepth 1 -delete
 			tar --zstd -xf "$archive" --strip-components=1 -C /sdk
-			touch /sdk/.extracted
+			printf "%s\n" "$want" > /sdk/.extracted
 		fi
 		rm -rf /sdk/package/startwrt
 		mkdir -p /sdk/package/startwrt

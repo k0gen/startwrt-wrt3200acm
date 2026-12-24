@@ -46,6 +46,11 @@ else
 	APK_MOUNT=
 fi
 
+rm -f "$RESULTS"/openwrt-*-startwrt-*-sysupgrade.bin \
+	"$RESULTS"/openwrt-*-startwrt-*-factory.img \
+	"$RESULTS"/openwrt-*-startwrt-*.manifest \
+	"$RESULTS"/sha256sums
+
 echo "==> Building Image Builder firmware"
 if [ -n "$APK_MOUNT" ]; then
 	docker run --rm \
@@ -62,11 +67,12 @@ if [ -n "$APK_MOUNT" ]; then
 		bash -lc '
 			set -euo pipefail
 			archive="/dl/'"$(basename "$OPENWRT_IB_URL")"'"
-			if [ ! -f /ib/.extracted ]; then
+			want="'"$(basename "$OPENWRT_IB_URL")"'"
+			if [ ! -f /ib/.extracted ] || [ "$(cat /ib/.extracted)" != "$want" ]; then
 				echo "==> Extracting OpenWrt Image Builder into the case-sensitive volume"
 				find /ib -mindepth 1 -delete
 				tar --zstd -xf "$archive" --strip-components=1 -C /ib
-				touch /ib/.extracted
+				printf "%s\n" "$want" > /ib/.extracted
 			fi
 			mkdir -p /ib/packages
 			rm -f /ib/packages/startwrt-*.apk
@@ -121,11 +127,12 @@ else
 		bash -lc '
 			set -euo pipefail
 			archive="/dl/'"$(basename "$OPENWRT_IB_URL")"'"
-			if [ ! -f /ib/.extracted ]; then
+			want="'"$(basename "$OPENWRT_IB_URL")"'"
+			if [ ! -f /ib/.extracted ] || [ "$(cat /ib/.extracted)" != "$want" ]; then
 				echo "==> Extracting OpenWrt Image Builder into the case-sensitive volume"
 				find /ib -mindepth 1 -delete
 				tar --zstd -xf "$archive" --strip-components=1 -C /ib
-				touch /ib/.extracted
+				printf "%s\n" "$want" > /ib/.extracted
 			fi
 			mkdir -p /ib/packages
 			rm -f /ib/packages/startwrt-*.apk

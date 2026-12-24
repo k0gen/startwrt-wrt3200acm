@@ -1,4 +1,7 @@
-# StartWRT on Linksys WRT3200ACM
+<div align="center">
+  <img src="docs/assets/logo.png" alt="StartWRT on Linksys logo" width="21%" />
+  <h1 style="margin-top: 0;">StartWRT on Linksys WRT3200ACM</h1>
+</div>
 
 Unofficial StartWRT images for the Linksys WRT3200ACM. Download the latest
 release, flash the sysupgrade or factory image, then finish setup at
@@ -45,7 +48,7 @@ The overlay currently carries:
 When upstream accepts one of those changes, the matching patch leaves the
 series.
 
-## Maintainer
+## Contributions
 
-Mariusz Kogen. Unofficial port. Not affiliated with Start9 Labs as a product
-release.
+Contributions are welcome. Open a pull request, help with testing on a
+WRT3200ACM, or step in to co-maintain this port.

@@ -9,7 +9,7 @@ The images are unsigned community builds. Check `sha256sums` before flashing.
 
 - A Linksys WRT3200ACM
 - Ethernet to a LAN port
-- The router currently running stock Linksys firmware, or OpenWrt 25.12.6
+- The router currently running stock Linksys firmware, or OpenWrt 25.12.7
 - A saved backup of the current configuration if the router is already in use
 
 Keep a serial console or the other firmware slot bootable until the new image
@@ -29,7 +29,7 @@ Use this repository's `*-squashfs-factory.img`, not a Start9 K1 image.
 Copy the sysupgrade image and write it. A clean flash resets settings:
 
 ```
-scp -O openwrt-25.12.6-startwrt-*-linksys_wrt3200acm-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/sysupgrade.bin
+scp -O openwrt-25.12.7-startwrt-*-linksys_wrt3200acm-squashfs-sysupgrade.bin root@192.168.1.1:/tmp/sysupgrade.bin
 ssh root@192.168.1.1 'sysupgrade -n /tmp/sysupgrade.bin'
 ```
 
@@ -65,5 +65,5 @@ this repository. Keep settings unless the release notes say otherwise.
 
 ## Uninstall
 
-Flash official OpenWrt 25.12.6 for `linksys_wrt3200acm`. That replaces the
+Flash official OpenWrt 25.12.7 for `linksys_wrt3200acm`. That replaces the
 firmware slot. A package-only removal is not the supported path on this NAND.

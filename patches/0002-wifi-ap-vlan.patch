@@ -1,5 +1,5 @@
 diff --git a/projects/start-wrt/backend/ctrl/src/bins/daemon.rs b/projects/start-wrt/backend/ctrl/src/bins/daemon.rs
-index 5bfb1d4d0..cbb9640c1 100644
+index cbea92dc4..0150b22d3 100644
 --- a/projects/start-wrt/backend/ctrl/src/bins/daemon.rs
 +++ b/projects/start-wrt/backend/ctrl/src/bins/daemon.rs
 @@ -162,6 +162,9 @@ async fn reconcile_at_boot<C: CtrlContext + Clone>(ctx: &C) {
@@ -13,24 +13,24 @@ index 5bfb1d4d0..cbb9640c1 100644
      // netifd raises the radios at boot whatever the blackout schedule says.
      match crate::wifi::apply_blackout("/etc/config").await {
 diff --git a/projects/start-wrt/backend/ctrl/src/profiles.rs b/projects/start-wrt/backend/ctrl/src/profiles.rs
-index c928b9a86..e0ed78e63 100644
+index 4bfc30993..4b041b961 100644
 --- a/projects/start-wrt/backend/ctrl/src/profiles.rs
 +++ b/projects/start-wrt/backend/ctrl/src/profiles.rs
-@@ -2122,7 +2122,7 @@ fn create_config(
+@@ -2152,7 +2152,7 @@ fn create_config(
+             },
              None,
          )?;
-         // Create wifi-vlan sections so hostapd knows about this VLAN at boot
--        for iface_name in crate::wifi::find_ap_interface_names(cfgs)? {
-+        for iface_name in crate::wifi::find_ap_vlan_interface_names(cfgs)? {
-             cfgs["wireless"].append(
-                 &WifiVlan {
-                     name: interface.clone(),
+-        for ap in crate::wifi::find_ap_interface_names(cfgs)? {
++        for ap in crate::wifi::find_ap_vlan_interface_names(cfgs)? {
+             crate::wifi::append_profile_vlan(&mut cfgs["wireless"], &ap, &interface, vlan_tag)?;
+         }
+     }
 diff --git a/projects/start-wrt/backend/ctrl/src/wifi.rs b/projects/start-wrt/backend/ctrl/src/wifi.rs
-index 8f079f0a8..9d9c30c0b 100644
+index fecc77756..9e6c099cd 100644
 --- a/projects/start-wrt/backend/ctrl/src/wifi.rs
 +++ b/projects/start-wrt/backend/ctrl/src/wifi.rs
-@@ -54,6 +54,135 @@ pub fn find_ap_interface_names(cfgs: &Configs) -> Result<Vec<String>, Error> {
-     Ok(names)
+@@ -185,6 +185,135 @@ pub(crate) fn repair_admin_wifi_vlan(
+     Ok(repaired)
  }
  
 +/// AP ifaces whose phy lists `AP/VLAN`. Missing sysfs treats every AP iface as capable.
@@ -165,7 +165,7 @@ index 8f079f0a8..9d9c30c0b 100644
  #[derive(Debug, Serialize, Deserialize, PartialEq, Eq, PartialOrd, Ord, visit_rs::VisitFields)]
  pub struct Password<Id: Ord> {
      pub label: String,
-@@ -852,6 +981,7 @@ fn set_config(
+@@ -1022,6 +1151,7 @@ fn set_config(
      let first_admin_password = wifi.passwords.iter().find(|p| p.profile.is_none());
  
      let relevant_interfaces = find_relevant_with_radios(cfgs, &wifi.radios)?;
@@ -173,7 +173,7 @@ index 8f079f0a8..9d9c30c0b 100644
      let mut iface_config_changed = false;
      for s in &mut cfgs["wireless"].sections {
          if let Some(mut device) = s.get_typed::<WifiDevice>()? {
-@@ -901,7 +1031,12 @@ fn set_config(
+@@ -1071,7 +1201,12 @@ fn set_config(
                          wifi.ssid.clone()
                      };
                      let new_hidden = !rel_radio.broadcast;
@@ -187,7 +187,7 @@ index 8f079f0a8..9d9c30c0b 100644
                          (Some(key.password.clone()), WifiDynamicVlan::ALLOWED)
                      } else {
                          (None, WifiDynamicVlan::REQUIRED)
-@@ -958,6 +1093,9 @@ fn set_config(
+@@ -1128,6 +1263,9 @@ fn set_config(
              continue;
          };
          for (niface, _, _, _) in &relevant_interfaces {
@@ -197,7 +197,7 @@ index 8f079f0a8..9d9c30c0b 100644
              cfgs["wireless"].append(
                  &WifiStation {
                      key: psswd.password.clone(),
-@@ -995,6 +1133,9 @@ fn set_config(
+@@ -1165,6 +1303,9 @@ fn set_config(
              continue;
          }
          for (niface, _, _, _) in &relevant_interfaces {
@@ -206,8 +206,8 @@ index 8f079f0a8..9d9c30c0b 100644
 +            }
              let key = (profile.vlan_tag, niface.clone());
              if existing_wifi_vlans.insert(key) {
-                 cfgs["wireless"].append(
-@@ -1011,7 +1152,8 @@ fn set_config(
+                 append_profile_vlan(
+@@ -1178,7 +1319,8 @@ fn set_config(
          }
      }
  

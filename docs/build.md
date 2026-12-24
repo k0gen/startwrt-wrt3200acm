@@ -40,8 +40,8 @@ make image
 
 Outputs land in `results/`:
 
-- `openwrt-25.12.6-startwrt-<version>-mvebu-cortexa9-linksys_wrt3200acm-squashfs-sysupgrade.bin`
-- `openwrt-25.12.6-startwrt-<version>-mvebu-cortexa9-linksys_wrt3200acm-squashfs-factory.img`
+- `openwrt-25.12.7-startwrt-<version>-mvebu-cortexa9-linksys_wrt3200acm-squashfs-sysupgrade.bin`
+- `openwrt-25.12.7-startwrt-<version>-mvebu-cortexa9-linksys_wrt3200acm-squashfs-factory.img`
 - `sha256sums`
 
 ## Refresh onto a new StartWRT tag
