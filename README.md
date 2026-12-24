@@ -16,6 +16,9 @@ the image with StartWRT already baked in.
 1. Download the latest release assets and `sha256sums`.
 2. Follow [docs/install.md](docs/install.md).
 
+Board facts, dual-boot slots, and the overlay patch series are in
+[docs/hardware.md](docs/hardware.md).
+
 ## Build
 
 To rebuild the same image from the pinned StartWRT commit and this overlay:
